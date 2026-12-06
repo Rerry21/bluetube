@@ -1,0 +1,95 @@
+/* ---------- BlueTube design tokens ---------- */
+:root {
+  --bt-blue-50: #eef4ff;
+  --bt-blue-100: #dbe7ff;
+  --bt-blue-200: #bcd3ff;
+  --bt-blue-500: #3b82f6;
+  --bt-blue-600: #2563eb;
+  --bt-blue-700: #1d4ed8;
+  --bt-blue-900: #172b5c;
+
+  --bt-bg: #f5f8fd;
+  --bt-surface: #ffffff;
+  --bt-surface-hover: #edf2fb;
+  --bt-border: #dfe6f1;
+  --bt-text: #0f1b33;
+  --bt-text-muted: #5b6b86;
+  --bt-accent: var(--bt-blue-600);
+  --bt-accent-soft: var(--bt-blue-50);
+  --bt-danger: #c62f3e;
+  --bt-danger-soft: #fdecee;
+
+  --bt-radius-sm: 8px;
+  --bt-radius: 12px;
+  --bt-radius-pill: 999px;
+  --bt-header-h: 60px;
+  --bt-sidebar-w: 220px;
+  --bt-sidebar-w-collapsed: 72px;
+
+  --bt-font: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bt-bg: #0b1222;
+    --bt-surface: #111a2e;
+    --bt-surface-hover: #1a2640;
+    --bt-border: #22304d;
+    --bt-text: #e6edf9;
+    --bt-text-muted: #8fa0bf;
+    --bt-accent: var(--bt-blue-500);
+    --bt-accent-soft: #15254a;
+    --bt-danger: #ff6b7a;
+    --bt-danger-soft: #3a1820;
+    color-scheme: dark;
+  }
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--bt-font);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--bt-text);
+  background: var(--bt-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--bt-accent);
+  outline-offset: 2px;
+}

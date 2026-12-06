@@ -1,0 +1,69 @@
+/* Shared page styles */
+
+.title {
+  margin: 0 0 8px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.muted {
+  margin: 0;
+  color: var(--bt-text-muted);
+}
+
+.accent {
+  color: var(--bt-accent);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border: none;
+  border-radius: var(--bt-radius-pill);
+  background: var(--bt-accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.button:hover {
+  background: var(--bt-blue-700);
+}
+
+.centered {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 80px 16px;
+  text-align: center;
+}
+
+/* ---------- Home ---------- */
+.hero {
+  max-width: 720px;
+  margin: 48px auto 0;
+  padding: 40px;
+  border: 1px solid var(--bt-border);
+  border-radius: var(--bt-radius);
+  background:
+    radial-gradient(circle at top right, var(--bt-accent-soft), transparent 60%),
+    var(--bt-surface);
+  text-align: center;
+}
+
+.heroTitle {
+  margin: 0 0 12px;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+
+.heroText {
+  margin: 0 auto;
+  max-width: 520px;
+  color: var(--bt-text-muted);
+  font-size: 16px;
+}

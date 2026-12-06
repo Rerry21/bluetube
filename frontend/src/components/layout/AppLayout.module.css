@@ -1,0 +1,16 @@
+.shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.body {
+    flex: 1;
+    display: flex;
+}
+
+.main {
+    flex: 1;
+    min-width: 0;
+    padding: 24px 32px 48px;
+}
