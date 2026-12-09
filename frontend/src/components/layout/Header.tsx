@@ -1,14 +1,16 @@
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { Icon } from "../common/Icon";
+import { SearchBar } from "./SearchBar";
 import styles from "./Header.module.css";
 
-// The props this component accepts. Callers that forget onToggleSidebar,
-// or pass something that isn't a function, get a compile error.
 interface HeaderProps {
   onToggleSidebar: () => void;
 }
 
 export function Header({ onToggleSidebar }: HeaderProps) {
+  const [searchParams] = useSearchParams();
+  const urlQuery = searchParams.get("q") ?? "";
+
   return (
     <header className={styles.header}>
       <div className={styles.left}>
@@ -31,20 +33,7 @@ export function Header({ onToggleSidebar }: HeaderProps) {
         </Link>
       </div>
 
-      {/* Visual only for now: Step 3 replaces this with a working SearchBar. */}
-      <form className={styles.search} role="search" onSubmit={(event) => event.preventDefault()}>
-        <input
-          className={styles.searchInput}
-          type="search"
-          name="q"
-          placeholder="Search YouTube"
-          aria-label="Search YouTube"
-          autoComplete="off"
-        />
-        <button type="submit" className={styles.searchButton} aria-label="Search">
-          <Icon name="search" size={20} />
-        </button>
-      </form>
+      <SearchBar key={urlQuery} initialValue={urlQuery} />
 
       <div className={styles.right} />
     </header>

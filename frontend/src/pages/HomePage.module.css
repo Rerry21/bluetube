@@ -1,0 +1,21 @@
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.chip {
+  padding: 6px 14px;
+  border: 1px solid var(--bt-border);
+  border-radius: var(--bt-radius-pill);
+  background: var(--bt-surface);
+  color: var(--bt-text);
+  font-size: 14px;
+}
+
+.chip:hover {
+  border-color: var(--bt-accent);
+  color: var(--bt-accent);
+}

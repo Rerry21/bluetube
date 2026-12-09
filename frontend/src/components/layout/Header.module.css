@@ -37,7 +37,6 @@
   background: var(--bt-surface-hover);
 }
 
-/* ---------- Logo ---------- */
 .logo {
   display: flex;
   align-items: center;
@@ -65,42 +64,4 @@
 
 .logoAccent {
   color: var(--bt-accent);
-}
-
-/* ---------- Search ---------- */
-.search {
-  display: flex;
-  width: 100%;
-}
-
-.searchInput {
-  flex: 1;
-  min-width: 0;
-  height: 40px;
-  padding: 0 16px;
-  border: 1px solid var(--bt-border);
-  border-right: none;
-  border-radius: var(--bt-radius-pill) 0 0 var(--bt-radius-pill);
-  background: var(--bt-bg);
-  outline: none;
-}
-
-.searchInput:focus {
-  border-color: var(--bt-accent);
-  background: var(--bt-surface);
-}
-
-.searchButton {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 40px;
-  border: 1px solid var(--bt-accent);
-  border-radius: 0 var(--bt-radius-pill) var(--bt-radius-pill) 0;
-  background: var(--bt-accent);
-  color: #fff;
-}
-
-.searchButton:hover {
-  background: var(--bt-blue-700);
 }
