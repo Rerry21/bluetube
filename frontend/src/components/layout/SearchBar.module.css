@@ -1,0 +1,60 @@
+.wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.form {
+  display: flex;
+  width: 100%;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--bt-border);
+  border-right: none;
+  border-radius: var(--bt-radius-pill) 0 0 var(--bt-radius-pill);
+  background: var(--bt-bg);
+  outline: none;
+}
+
+.input:focus {
+  border-color: var(--bt-accent);
+  background: var(--bt-surface);
+}
+
+.inputError,
+.inputError:focus {
+  border-color: var(--bt-danger);
+}
+
+.button {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 40px;
+  border: 1px solid var(--bt-accent);
+  border-radius: 0 var(--bt-radius-pill) var(--bt-radius-pill) 0;
+  background: var(--bt-accent);
+  color: #fff;
+}
+
+.button:hover {
+  background: var(--bt-blue-700);
+}
+
+.error {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 16px;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: var(--bt-radius-sm);
+  background: var(--bt-danger);
+  color: #fff;
+  font-size: 13px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
+  white-space: nowrap;
+}

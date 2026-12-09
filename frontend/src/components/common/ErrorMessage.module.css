@@ -1,0 +1,48 @@
+.box {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 640px;
+  margin: 24px 0;
+  padding: 16px 20px;
+  border: 1px solid var(--bt-danger);
+  border-radius: var(--bt-radius);
+  background: var(--bt-danger-soft);
+}
+
+.icon {
+  flex-shrink: 0;
+  color: var(--bt-danger);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-weight: 700;
+  color: var(--bt-danger);
+}
+
+.message {
+  margin: 2px 0 0;
+  color: var(--bt-text);
+}
+
+.retry {
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--bt-danger);
+  border-radius: var(--bt-radius-pill);
+  background: transparent;
+  color: var(--bt-danger);
+  font-weight: 600;
+}
+
+.retry:hover {
+  background: var(--bt-danger);
+  color: #fff;
+}
