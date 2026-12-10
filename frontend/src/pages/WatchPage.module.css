@@ -1,5 +1,6 @@
 .layout {
   max-width: 1100px;
+  min-width: 0;
 }
 
 .main {
