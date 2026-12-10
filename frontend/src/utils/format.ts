@@ -8,6 +8,7 @@ const TIME_UNITS: ReadonlyArray<[Intl.RelativeTimeFormatUnit, number]> = [
   ["day", 1],
 ];
 
+const BYTE_UNITS = ["B", "KB", "MB", "GB"] as const;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MS_PER_DAY = 86_400_000;
 
@@ -48,4 +49,18 @@ export function formatUploadDate(isoDate?: string): string | undefined {
     }
   }
   return undefined;
+}
+
+export function formatBytes(bytes?: number): string | undefined {
+  if (bytes === undefined || !Number.isFinite(bytes) || bytes < 0) {
+    return undefined;
+  }
+  let value = bytes;
+  let unit = 0;
+  while (value >= 1024 && unit < BYTE_UNITS.length - 1) {
+    value /= 1024;
+    unit += 1;
+  }
+  const rounded = value >= 10 || unit === 0 ? Math.round(value).toString() : value.toFixed(1);
+  return `${rounded} ${BYTE_UNITS[unit]}`;
 }

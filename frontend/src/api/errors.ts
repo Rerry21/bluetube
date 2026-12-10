@@ -58,6 +58,18 @@ const ERROR_MESSAGES: Record<ApiErrorCode, string> = {
   BACKEND_UNREACHABLE: "Can't reach the BlueTube backend. Is the Go server running?",
 };
 
+const RETRYABLE_CODES: ReadonlySet<ApiErrorCode> = new Set<ApiErrorCode>([
+  "EXTRACTION_FAILED",
+  "MEDIA_PROCESSING_FAILED",
+  "UPSTREAM_NETWORK",
+  "INTERNAL",
+  "BACKEND_UNREACHABLE",
+]);
+
+export function isRetryable(error: unknown): boolean {
+  return !(error instanceof ApiError) || RETRYABLE_CODES.has(error.code);
+}
+
 export function getErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
     return ERROR_MESSAGES[error.code];
