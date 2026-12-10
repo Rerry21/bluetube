@@ -4,6 +4,7 @@ import { getErrorMessage, isRetryable } from "../api/errors";
 import { ErrorMessage } from "../components/common/ErrorMessage";
 import { Icon } from "../components/common/Icon";
 import { Spinner } from "../components/common/Spinner";
+import { FormatsPanel } from "../components/video/FormatsPanel";
 import { VideoInfo } from "../components/video/VideoInfo";
 import { useVideo } from "../hooks/useVideo";
 import styles from "./WatchPage.module.css";
@@ -48,6 +49,7 @@ function WatchLayout({ video }: { video: VideoDetails }) {
           </div>
         </div>
         <VideoInfo video={video} />
+        <FormatsPanel video={video} />
       </div>
     </div>
   );
