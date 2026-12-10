@@ -4,7 +4,7 @@ import type {
   MediaFormat,
   PlaybackOption,
   SubtitleTrack,
-  VideoDetails,
+  VideoDetailss,
   VideoSummary,
 } from "../types/api";
 import { ApiError } from "../api/errors";
@@ -274,7 +274,7 @@ function describe(title: string): string {
   ].join("\n");
 }
 
-export async function mockGetVideo(videoId: string, signal?: AbortSignal): Promise<VideoDetails> {
+export async function mockGetVideo(videoId: string, signal?: AbortSignal): Promise<VideoDetailss> {
   await delay(700, signal);
 
   const error = magicError(videoId);

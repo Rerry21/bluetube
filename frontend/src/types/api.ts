@@ -70,7 +70,7 @@ export interface SubtitleTrack {
   automatic: boolean;
 }
 
-export interface VideoDetail extends VideoSummary {
+export interface VideoDetails extends VideoSummary {
   description: string;
   isLive: boolean;
   formats: MediaFormat[];

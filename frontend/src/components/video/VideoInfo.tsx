@@ -1,23 +1,23 @@
 import { useState } from "react";
-import type { VideoDetail } from "../../types/api";
+import type { VideoDetails } from "../../types/api";
 import { formatDuration, formatUploadDate, formatViews } from "../../utils/format";
 import styles from "./VideoInfo.module.css";
 
 interface VideoInfoProps {
-    video: VideoDetail;
+  video: VideoDetails;
 }
 
-export function VideoDetail({ video }: VideoInfoProps) {
-    const [expanded, setExpanded] = useState(false);
+export function VideoInfo({ video }: VideoInfoProps) {
+  const [expanded, setExpanded] = useState(false);
 
-    const meta = [
-        formatViews(video.viewCount),
-        formatUploadDate(video.uploadDate),
-        formatDuration(video.durationSeconds),
-    ].filter((part): part is string => part !== undefined);
+  const meta = [
+    formatViews(video.viewCount),
+    formatUploadDate(video.uploadDate),
+    formatDuration(video.durationSeconds),
+  ].filter((part): part is string => part !== undefined);
 
-    const description = video.description.trim();
-    const isLong = description.length > 200 || description.split("\n").length > 3;
+  const description = video.description.trim();
+  const isLong = description.length > 200 || description.split("\n").length > 3;
 
   return (
     <div className={styles.info}>
