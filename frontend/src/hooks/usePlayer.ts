@@ -6,7 +6,7 @@ import {
   type RefObject,
   type VideoHTMLAttributes,
 } from "react";
-import type { StreamSource } from "../api/stream";
+import type { SeekMode, StreamSource } from "../api/stream";
 
 export interface PlayerState {
   playing: boolean;
@@ -16,6 +16,7 @@ export interface PlayerState {
   bufferedEnd: number;
   volume: number;
   muted: boolean;
+  playbackRate: number;
   fullscreen: boolean;
   error: string | null;
 }
@@ -26,6 +27,8 @@ export interface PlayerActions {
   setVolume: (volume: number) => void;
   toggleMute: () => void;
   toggleFullscreen: () => void;
+  setPlaybackRate: (rate: number) => void;
+  prepareSwitch: (nextSeekMode: SeekMode) => void;
 }
 
 interface UsePlayerOptions {
@@ -59,6 +62,7 @@ function lastBufferedEnd(element: HTMLVideoElement): number {
 export function usePlayer({ getSource, knownDuration, containerRef }: UsePlayerOptions): UsePlayerResult {
   const videoRef = useRef<HTMLVideoElement>(null);
   const resumeAfterLoad = useRef(false);
+  const pendingSeek = useRef<number | null>(null);
 
   const [startAt, setStartAt] = useState(0);
   const [elementTime, setElementTime] = useState(0);
@@ -68,6 +72,7 @@ export function usePlayer({ getSource, knownDuration, containerRef }: UsePlayerO
   const [waiting, setWaiting] = useState(false);
   const [volume, setVolumeState] = useState(1);
   const [muted, setMuted] = useState(false);
+  const [playbackRate, setPlaybackRateState] = useState(1);
   const [fullscreen, setFullscreen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -156,6 +161,32 @@ export function usePlayer({ getSource, knownDuration, containerRef }: UsePlayerO
     }
   }, [containerRef]);
 
+  const setPlaybackRate = useCallback((rate: number) => {
+    const element = videoRef.current;
+    if (!element) {
+      return;
+    }
+    element.defaultPlaybackRate = rate;
+    element.playbackRate = rate;
+  }, []);
+
+  const prepareSwitch = useCallback(
+    (nextSeekMode: SeekMode) => {
+      const element = videoRef.current;
+      if (!element) {
+        return;
+      }
+      resumeAfterLoad.current = !element.paused;
+      pendingSeek.current = nextSeekMode === "native" ? currentTime : null;
+      if (nextSeekMode === "restart") {
+        setElementTime(0);
+        setElementBuffered(0);
+      }
+      setStartAt(currentTime);
+    },
+    [currentTime],
+  );
+
   const videoProps: VideoHTMLAttributes<HTMLVideoElement> = {
     onLoadStart: () => {
       setError(null);
@@ -165,6 +196,11 @@ export function usePlayer({ getSource, knownDuration, containerRef }: UsePlayerO
       const element = event.currentTarget;
       setElementDuration(element.duration);
       setWaiting(false);
+      element.playbackRate = element.defaultPlaybackRate;
+      if (pendingSeek.current !== null) {
+        element.currentTime = pendingSeek.current;
+        pendingSeek.current = null;
+      }
       if (resumeAfterLoad.current) {
         resumeAfterLoad.current = false;
         element.play().catch(() => undefined);
@@ -179,6 +215,7 @@ export function usePlayer({ getSource, knownDuration, containerRef }: UsePlayerO
     onWaiting: () => setWaiting(true),
     onPlaying: () => setWaiting(false),
     onCanPlay: () => setWaiting(false),
+    onRateChange: (event) => setPlaybackRateState(event.currentTarget.playbackRate),
     onVolumeChange: (event) => {
       setVolumeState(event.currentTarget.volume);
       setMuted(event.currentTarget.muted);
@@ -195,7 +232,26 @@ export function usePlayer({ getSource, knownDuration, containerRef }: UsePlayerO
     videoRef,
     source,
     videoProps,
-    state: { playing, waiting, currentTime, duration, bufferedEnd, volume, muted, fullscreen, error },
-    actions: { togglePlay, seek, setVolume, toggleMute, toggleFullscreen },
+    state: {
+      playing,
+      waiting,
+      currentTime,
+      duration,
+      bufferedEnd,
+      volume,
+      muted,
+      playbackRate,
+      fullscreen,
+      error,
+    },
+    actions: {
+      togglePlay,
+      seek,
+      setVolume,
+      toggleMute,
+      toggleFullscreen,
+      setPlaybackRate,
+      prepareSwitch,
+    },
   };
 }

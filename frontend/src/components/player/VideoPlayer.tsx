@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { PlaybackOption, VideoDetails } from "../../types/api";
+import type { PlaybackOption, SubtitleTrack, VideoDetails } from "../../types/api";
 import { getStreamSource } from "../../api/stream";
+import { getSubtitleUrl } from "../../api/subtitles";
 import { usePlayer } from "../../hooks/usePlayer";
 import { Icon } from "../common/Icon";
 import { PlayerControls } from "./PlayerControls";
+import { SettingsMenu, qualityLabel, speedLabel } from "./SettingsMenu";
 import styles from "./VideoPlayer.module.css";
 
 const HIDE_CONTROLS_AFTER_MS = 2500;
+const NOTICE_MS = 3000;
 
 interface VideoPlayerProps {
   video: VideoDetails;
@@ -20,10 +23,14 @@ function pickDefaultOption(options: PlaybackOption[]): PlaybackOption | undefine
   );
 }
 
-export function VideoPlayer({ video }: VideoPlayerProps) {
-  const option = useMemo(() => pickDefaultOption(video.playback), [video.playback]);
+function preferredSubtitle(tracks: SubtitleTrack[]): SubtitleTrack | null {
+  return tracks.find((track) => !track.automatic) ?? tracks[0] ?? null;
+}
 
-  if (!option) {
+export function VideoPlayer({ video }: VideoPlayerProps) {
+  const initialOption = useMemo(() => pickDefaultOption(video.playback), [video.playback]);
+
+  if (!initialOption) {
     return (
       <div className={styles.unavailable}>
         <Icon name="error" size={40} />
@@ -32,18 +39,25 @@ export function VideoPlayer({ video }: VideoPlayerProps) {
     );
   }
 
-  return <PlayerView video={video} option={option} />;
+  return <PlayerView video={video} initialOption={initialOption} />;
 }
 
 interface PlayerViewProps {
   video: VideoDetails;
-  option: PlaybackOption;
+  initialOption: PlaybackOption;
 }
 
-function PlayerView({ video, option }: PlayerViewProps) {
+function PlayerView({ video, initialOption }: PlayerViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const hideTimer = useRef<number | undefined>(undefined);
+  const noticeTimer = useRef<number | undefined>(undefined);
+
+  const [option, setOption] = useState(initialOption);
+  const [subtitle, setSubtitle] = useState<SubtitleTrack | null>(null);
+  const [lastSubtitle, setLastSubtitle] = useState<SubtitleTrack | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState(true);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const { videoRef, source, videoProps, state, actions } = usePlayer({
     containerRef,
@@ -57,9 +71,69 @@ function PlayerView({ video, option }: PlayerViewProps) {
     hideTimer.current = window.setTimeout(() => setActive(false), HIDE_CONTROLS_AFTER_MS);
   }, []);
 
-  useEffect(() => () => window.clearTimeout(hideTimer.current), []);
+  const showNotice = useCallback((message: string) => {
+    setNotice(message);
+    window.clearTimeout(noticeTimer.current);
+    noticeTimer.current = window.setTimeout(() => setNotice(null), NOTICE_MS);
+  }, []);
 
-  const showControls = !state.playing || active;
+  useEffect(
+    () => () => {
+      window.clearTimeout(hideTimer.current);
+      window.clearTimeout(noticeTimer.current);
+    },
+    [],
+  );
+
+  useEffect(() => {
+    const element = videoRef.current;
+    if (!element) {
+      return;
+    }
+    const activeIndex = subtitle ? video.subtitles.findIndex((track) => track.id === subtitle.id) : -1;
+    Array.from(element.textTracks).forEach((track, index) => {
+      track.mode = index === activeIndex ? "showing" : "disabled";
+    });
+  }, [subtitle, video.subtitles, videoRef, source.url]);
+
+  function changeQuality(next: PlaybackOption) {
+    if (next.id === option.id) {
+      return;
+    }
+    const nextSource = getStreamSource(video.id, next, state.currentTime);
+    if (nextSource.url !== source.url) {
+      actions.prepareSwitch(nextSource.seekMode);
+    }
+    setOption(next);
+    showNotice(`Quality: ${qualityLabel(next)}`);
+  }
+
+  function changeSpeed(speed: number) {
+    actions.setPlaybackRate(speed);
+    showNotice(`Speed: ${speedLabel(speed)}`);
+  }
+
+  function changeSubtitle(track: SubtitleTrack | null) {
+    setSubtitle(track);
+    if (track) {
+      setLastSubtitle(track);
+    }
+    showNotice(track ? `Subtitles: ${track.label}` : "Subtitles off");
+  }
+
+  function toggleSubtitles() {
+    changeSubtitle(subtitle ? null : (lastSubtitle ?? preferredSubtitle(video.subtitles)));
+  }
+
+  function handleTrackError(track: SubtitleTrack) {
+    if (subtitle?.id === track.id) {
+      setSubtitle(null);
+    }
+    showNotice(`Couldn't load ${track.label} subtitles.`);
+  }
+
+  const hasSubtitles = video.subtitles.length > 0;
+  const showControls = !state.playing || active || menuOpen;
 
   return (
     <div
@@ -78,7 +152,20 @@ function PlayerView({ video, option }: PlayerViewProps) {
         onClick={actions.togglePlay}
         onDoubleClick={actions.toggleFullscreen}
         {...videoProps}
-      />
+      >
+        {video.subtitles.map((track) => (
+          <track
+            key={track.id}
+            kind="subtitles"
+            src={getSubtitleUrl(video.id, track)}
+            srcLang={track.language}
+            label={track.label}
+            onError={() => handleTrackError(track)}
+          />
+        ))}
+      </video>
+
+      {notice && <div className={styles.notice}>{notice}</div>}
 
       {state.error ? (
         <div className={styles.center}>
@@ -108,7 +195,33 @@ function PlayerView({ video, option }: PlayerViewProps) {
         state={state}
         actions={actions}
         visible={showControls}
-        qualityLabel={option.label}
+        extra={
+          <>
+            <button
+              type="button"
+              className={subtitle ? `${styles.button} ${styles.ccActive}` : styles.button}
+              onClick={toggleSubtitles}
+              disabled={!hasSubtitles}
+              aria-pressed={subtitle !== null}
+              aria-label={hasSubtitles ? "Subtitles" : "No subtitles available"}
+              title={hasSubtitles ? "Subtitles" : "No subtitles available"}
+            >
+              <Icon name="subtitles" />
+            </button>
+            <SettingsMenu
+              open={menuOpen}
+              onOpenChange={setMenuOpen}
+              qualities={video.playback}
+              quality={option}
+              onQualityChange={changeQuality}
+              speed={state.playbackRate}
+              onSpeedChange={changeSpeed}
+              subtitles={video.subtitles}
+              subtitle={subtitle}
+              onSubtitleChange={changeSubtitle}
+            />
+          </>
+        }
       />
     </div>
   );

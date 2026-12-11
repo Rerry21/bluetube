@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:04.000
+Welcome to BlueTube.
+
+00:00:04.500 --> 00:00:08.000
+These are mock subtitles from public/sample.vtt.
+
+00:00:08.500 --> 00:00:12.000
+Real subtitles will come from yt-dlp through the Go backend.
+
+00:00:12.500 --> 00:00:30.000
+Try switching the language or turning captions off.

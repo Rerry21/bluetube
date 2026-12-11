@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { PlayerActions, PlayerState } from "../../hooks/usePlayer";
 import { formatDuration } from "../../utils/format";
 import { Icon } from "../common/Icon";
@@ -5,16 +6,16 @@ import { ProgressBar } from "./ProgressBar";
 import styles from "./VideoPlayer.module.css";
 
 interface PlayerControlsProps {
-    state: PlayerState;
-    actions: PlayerActions;
-    visible: boolean;
-    qualityLabel: String;
+  state: PlayerState;
+  actions: PlayerActions;
+  visible: boolean;
+  extra?: ReactNode;
 }
 
-const clock = (seconds: number) => formatDuration(seconds) ?? "0.00";
+const clock = (seconds: number) => formatDuration(seconds) ?? "0:00";
 
-export function PlayerControls({ state, actions,visible, qualityLabel}: PlayerControlsProps) {
-    const silent = state.muted || state.volume === 0;
+export function PlayerControls({ state, actions, visible, extra }: PlayerControlsProps) {
+  const silent = state.muted || state.volume === 0;
 
   return (
     <div className={visible ? styles.controls : `${styles.controls} ${styles.hidden}`}>
@@ -62,7 +63,7 @@ export function PlayerControls({ state, actions,visible, qualityLabel}: PlayerCo
 
         <span className={styles.spacer} />
 
-        <span className={styles.qualityTag}>{qualityLabel}</span>
+        {extra}
 
         <button
           type="button"
