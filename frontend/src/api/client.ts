@@ -3,10 +3,15 @@ import { ApiError, isAbortError, isApiErrorCode } from "./errors";
 
 type QueryParams = Record<string, string | number | undefined>;
 
+type HttpMethod = "GET" | "POST" | "DELETE";
+
 interface RequestOptions {
   params?: QueryParams;
+  body?: unknown;
   signal?: AbortSignal;
 }
+
+type NoBodyOptions = Omit<RequestOptions, "body">;
 
 function buildUrl(path: string, params?: QueryParams): string {
   const search = new URLSearchParams();
@@ -36,11 +41,20 @@ function isApiErrorBody(value: unknown): value is ApiErrorBody {
   );
 }
 
-export async function apiGet<T>(path: string, options: RequestOptions = {}): Promise<T> {
+async function apiRequest<T>(method: HttpMethod, path: string, options: RequestOptions = {}): Promise<T> {
+  const headers: Record<string, string> = { Accept: "application/json" };
+  let body: string | undefined;
+  if (options.body !== undefined) {
+    headers["Content-Type"] = "application/json";
+    body = JSON.stringify(options.body);
+  }
+
   let response: Response;
   try {
     response = await fetch(buildUrl(path, options.params), {
-      headers: { Accept: "application/json" },
+      method,
+      headers,
+      body,
       signal: options.signal,
     });
   } catch (error) {
@@ -48,21 +62,37 @@ export async function apiGet<T>(path: string, options: RequestOptions = {}): Pro
     throw new ApiError("BACKEND_UNREACHABLE", "Network request failed", 0);
   }
 
-  let body: unknown = null;
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  let data: unknown = null;
   try {
-    body = await response.json();
+    data = await response.json();
   } catch {
-    body = null;
+    data = null;
   }
 
   if (!response.ok) {
-    if (isApiErrorBody(body)) {
-      const code = isApiErrorCode(body.error.code) ? body.error.code : "INTERNAL";
-      throw new ApiError(code, body.error.message, response.status);
+    if (isApiErrorBody(data)) {
+      const code = isApiErrorCode(data.error.code) ? data.error.code : "INTERNAL";
+      throw new ApiError(code, data.error.message, response.status);
     }
     const code = response.status >= 500 ? "BACKEND_UNREACHABLE" : "INTERNAL";
     throw new ApiError(code, `Unexpected HTTP ${response.status}`, response.status);
   }
 
-  return body as T;
+  return data as T;
+}
+
+export function apiGet<T>(path: string, options: NoBodyOptions = {}): Promise<T> {
+  return apiRequest<T>("GET", path, options);
+}
+
+export function apiPost<T>(path: string, body: unknown, options: NoBodyOptions = {}): Promise<T> {
+  return apiRequest<T>("POST", path, { ...options, body });
+}
+
+export function apiDelete(path: string, options: NoBodyOptions = {}): Promise<void> {
+  return apiRequest<void>("DELETE", path, options);
 }

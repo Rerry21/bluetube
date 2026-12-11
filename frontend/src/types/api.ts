@@ -1,12 +1,10 @@
-import { ApiError } from "../api/errors";
-
 export interface VideoSummary {
   id: string;
   title: string;
   url: string;
   thumbnail: string;
   channel: string;
-  channelUrl?: string;
+  channelUrl: string;
   durationSeconds?: number;
   viewCount?: number;
   uploadDate?: string;
@@ -56,7 +54,7 @@ export interface PlaybackOption {
 
 export interface DownloadOption {
   id: string;
-  kind: "video" | "remux";
+  kind: "video" | "audio";
   label: string;
   ext: string;
   fileSizeBytes?: number;
@@ -75,13 +73,50 @@ export interface VideoDetails extends VideoSummary {
   isLive: boolean;
   formats: MediaFormat[];
   playback: PlaybackOption[];
-  downloads: DownloadOption[];
+  downloads:DownloadOption[];
   subtitles: SubtitleTrack[];
 }
 
-export interface ApiErrorBody {
-  error: {
-    code: string;
-    message: string;
-  };
+export interface ErrorInfo {
+  code: string;
+  message: string;
 }
+
+export interface ApiErrorBody {
+  error: ErrorInfo;
+}
+
+export interface StartDownloadRequest {
+  videoId: string;
+  optionId: string;
+}
+
+export interface DownloadProgress {
+  percent: number;
+  downloadByte?: number;
+  totalBytes?:  number;
+  speedBytesPerSecond?: number;
+  etaSeconds?: number;
+}
+
+interface DownloadBase {
+  id: string;
+  videoId: string;
+  title: string;
+  optionId: string;
+  kind: "video" | "audio";
+  label: string;
+  createdAt: string;
+}
+
+export type DownloadJob = 
+  | (DownloadBase & { status: "queue" })
+  | (DownloadBase & { status: "downloading"; progress: DownloadProgress})
+  | (DownloadBase & { status: "processing" })
+  | (DownloadBase & { status: "completed"; fileName: string; fileSizeBytes?: number})
+  | (DownloadBase & { status: "failed"; error: ErrorInfo })
+  | (DownloadBase & { status: "cancelled" });
+
+export type DownloadStatus = DownloadJob["status"];
+
+export type CompletedDownload = Extract<DownloadJob, { status: "completed" }>;

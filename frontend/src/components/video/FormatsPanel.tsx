@@ -1,6 +1,7 @@
 import { useState } from "react";
-import type { DownloadOption, PlaybackOption, SubtitleTrack, VideoDetails } from "../../types/api";
-import { FormatTable, sizeLabel } from "./FormatTable";
+import type { PlaybackOption, SubtitleTrack, VideoDetails } from "../../types/api";
+import { DownloadPanel } from "../downloads/DownloadPanel";
+import { FormatTable } from "./FormatTable";
 import styles from "./FormatsPanel.module.css";
 
 type Tab = "quality" | "download" | "subtitles" | "formats";
@@ -54,7 +55,7 @@ function renderTab(tab: Tab, video: VideoDetails) {
     case "quality":
       return <QualityList options={video.playback} formatCount={video.formats.length} />;
     case "download":
-      return <DownloadList options={video.downloads} />;
+      return <DownloadPanel video={video} />;
     case "subtitles":
       return <SubtitleList tracks={video.subtitles} />;
     case "formats":
@@ -98,42 +99,6 @@ function QualityList({ options, formatCount }: { options: PlaybackOption[]; form
         ))}
       </ul>
     </>
-  );
-}
-
-function DownloadList({ options }: { options: DownloadOption[] }) {
-  const video = options.filter((option) => option.kind === "video");
-  const audio = options.filter((option) => option.kind === "audio");
-
-  if (options.length === 0) {
-    return <p className={styles.empty}>No downloadable formats were found for this video.</p>;
-  }
-
-  return (
-    <div className={styles.groups}>
-      <DownloadGroup title="Video + audio" options={video} />
-      <DownloadGroup title="Audio only" options={audio} />
-    </div>
-  );
-}
-
-function DownloadGroup({ title, options }: { title: string; options: DownloadOption[] }) {
-  return (
-    <div>
-      <h3 className={styles.groupTitle}>{title}</h3>
-      {options.length === 0 ? (
-        <p className={styles.empty}>None available.</p>
-      ) : (
-        <ul className={styles.list}>
-          {options.map((option) => (
-            <li key={option.id} className={styles.row}>
-              <span className={styles.rowLabel}>{option.label}</span>
-              <span className={styles.rowMeta}>{sizeLabel(option)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
   );
 }
 
