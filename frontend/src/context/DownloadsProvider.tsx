@@ -45,7 +45,7 @@ export function DownloadsProvider({ children }: { children: ReactNode }) {
     const poll = () => {
       for (const id of ids) {
         getDownload(id, controller.signal).then(
-          (job) => setJobs((current) => upsert(current, job)),
+          (job: DownloadJob) => setJobs((current) => upsert(current, job)),
           (error: unknown) => {
             if (isAbortError(error)) {
               return;
