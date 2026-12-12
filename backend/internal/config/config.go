@@ -1,30 +1,30 @@
-package config 
+package config
 
-import(
+import (
 	"fmt"
 	"net"
 	"os"
 )
 
 type Config struct {
-	Addr string
-	YtDlpPath string
-	FFmpegPath string
-	DenoPath string
+	Addr           string
+	YtDlpPath      string
+	FFmpegPath     string
+	DenoPath       string
 	AllowedOrigins []string
 }
 
 func Load() (Config, error) {
 	cfg := Config{
-		Addr: envOr("BLUETUBE_ADDR", "127.0.0.1:8080"),
-		YtDlpPath: envOr("BLUETUBE_YTDLP", "yt-dlp"),
-		FFmpegPath: envOr("BLUETUBE_FFNPEG", "ffmpeg"),
-		DenoPath: envOr("BLUETUBE_DENO", "deno")
+		Addr:       envOr("BLUETUBE_ADDR", "127.0.0.1:8080"),
+		YtDlpPath:  envOr("BLUETUBE_YTDLP", "yt-dlp"),
+		FFmpegPath: envOr("BLUETUBE_FFMPEG", "ffmpeg"),
+		DenoPath:   envOr("BLUETUBE_DENO", "deno"),
 	}
 
 	host, port, err := net.SplitHostPort(cfg.Addr)
 	if err != nil {
-		return Config{}, fmt.Errorf("invalid BLUETUBE_ADDR %q:%w", cfg.Addr, err)
+		return Config{}, fmt.Errorf("invalid BLUETUBE_ADDR %q: %w", cfg.Addr, err)
 	}
 	if !isLoopback(host) {
 		return Config{}, fmt.Errorf("BLUETUBE_ADDR must use a loopback host (127.0.0.1, localhost or ::1), got %q", host)
@@ -51,6 +51,6 @@ func isLoopback(host string) bool {
 	if host == "localhost" {
 		return true
 	}
-	ip := net.ParseIp(host)
-	return ip != nil && isLoopback()
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
 }

@@ -28,17 +28,21 @@ const (
 )
 
 type APIError struct {
-	Status int
-	Code ErrorCode
-	Messages string
-	Err error
+	Status  int
+	Code    ErrorCode
+	Message string
+	Err     error
 }
 
 func (e *APIError) Error() string {
 	if e.Err != nil {
-		return fmt.Sprintf("%s: %s: %v", e.code, e.Messages, e.Err)
+		return fmt.Sprintf("%s: %s: %v", e.Code, e.Message, e.Err)
 	}
-	return fmt.Sprintf("%s: %s", e.code, e.Message)
+	return fmt.Sprintf("%s: %s", e.Code, e.Message)
+}
+
+func (e *APIError) Unwrap() error {
+	return e.Err
 }
 
 func NewError(status int, code ErrorCode, message string) *APIError {
@@ -46,7 +50,7 @@ func NewError(status int, code ErrorCode, message string) *APIError {
 }
 
 func WrapError(status int, code ErrorCode, message string, err error) *APIError {
-	return &APIError{Status: status, Code: code, Message: message}
+	return &APIError{Status: status, Code: code, Message: message, Err: err}
 }
 
 func errNotFound() *APIError {
