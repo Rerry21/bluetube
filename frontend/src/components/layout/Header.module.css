@@ -65,3 +65,125 @@
 .logoAccent {
   color: var(--bt-accent);
 }
+
+.mockBadge {
+  padding: 4px 10px;
+  border: 1px dashed var(--bt-accent);
+  border-radius: var(--bt-radius-pill);
+  color: var(--bt-accent);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .header {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+    padding: 0 8px;
+  }
+
+  .right {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .logoText {
+    display: none;
+  }
+}.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: var(--bt-header-h);
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 640px) 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 0 16px;
+  background: var(--bt-surface);
+  border-bottom: 1px solid var(--bt-border);
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.right {
+  justify-self: end;
+}
+
+.iconButton {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--bt-text);
+}
+
+.iconButton:hover {
+  background: var(--bt-surface-hover);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: var(--bt-radius-sm);
+}
+
+.logoMark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--bt-blue-500), var(--bt-blue-700));
+  box-shadow: 0 2px 6px rgb(37 99 235 / 0.35);
+}
+
+.logoText {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.logoAccent {
+  color: var(--bt-accent);
+}
+
+.mockBadge {
+  padding: 4px 10px;
+  border: 1px dashed var(--bt-accent);
+  border-radius: var(--bt-radius-pill);
+  color: var(--bt-accent);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .header {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+    padding: 0 8px;
+  }
+
+  .right {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .logoText {
+    display: none;
+  }
+}

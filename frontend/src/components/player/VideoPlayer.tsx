@@ -3,6 +3,7 @@ import type { PlaybackOption, SubtitleTrack, VideoDetails } from "../../types/ap
 import { getStreamSource } from "../../api/stream";
 import { getSubtitleUrl } from "../../api/subtitles";
 import { usePlayer } from "../../hooks/usePlayer";
+import { usePlayerShortcuts, type ShortcutAction } from "../../hooks/usePlayerShortcuts";
 import { Icon } from "../common/Icon";
 import { PlayerControls } from "./PlayerControls";
 import { SettingsMenu, qualityLabel, speedLabel } from "./SettingsMenu";
@@ -132,7 +133,47 @@ function PlayerView({ video, initialOption }: PlayerViewProps) {
     showNotice(`Couldn't load ${track.label} subtitles.`);
   }
 
+  function seekBy(delta: number) {
+    actions.seek(state.currentTime + delta);
+    showNotice(`${delta > 0 ? "+" : "−"}${Math.abs(delta)}s`);
+    wake();
+  }
+
+  function changeVolume(delta: number) {
+    const next = Math.min(1, Math.max(0, (state.muted ? 0 : state.volume) + delta));
+    actions.setVolume(next);
+    showNotice(`Volume ${Math.round(next * 100)}%`);
+  }
+
   const hasSubtitles = video.subtitles.length > 0;
+
+  const shortcuts: Record<ShortcutAction, () => void> = {
+    togglePlay: actions.togglePlay,
+    seekBack: () => seekBy(-5),
+    seekForward: () => seekBy(5),
+    seekBackLong: () => seekBy(-10),
+    seekForwardLong: () => seekBy(10),
+    volumeUp: () => changeVolume(0.1),
+    volumeDown: () => changeVolume(-0.1),
+    toggleMute: actions.toggleMute,
+    toggleFullscreen: actions.toggleFullscreen,
+    toggleSubtitles: () => {
+      if (hasSubtitles) {
+        toggleSubtitles();
+      }
+    },
+  };
+
+  usePlayerShortcuts({
+    handlers: shortcuts,
+    onSeekFraction: (fraction) => {
+      if (state.duration > 0) {
+        actions.seek(fraction * state.duration);
+        wake();
+      }
+    },
+  });
+
   const showControls = !state.playing || active || menuOpen;
 
   return (

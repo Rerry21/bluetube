@@ -6,6 +6,7 @@ import { Spinner } from "../components/common/Spinner";
 import { VideoPlayer } from "../components/player/VideoPlayer";
 import { FormatsPanel } from "../components/video/FormatsPanel";
 import { VideoInfo } from "../components/video/VideoInfo";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useVideo } from "../hooks/useVideo";
 import styles from "./WatchPage.module.css";
 
@@ -38,6 +39,8 @@ export function WatchPage() {
 }
 
 function WatchLayout({ video }: { video: VideoDetails }) {
+  useDocumentTitle(video.title);
+
   return (
     <div className={styles.layout}>
       <VideoPlayer key={video.id} video={video} />

@@ -3,6 +3,7 @@ import { getErrorMessage } from "../api/errors";
 import { ErrorMessage } from "../components/common/ErrorMessage";
 import { Spinner } from "../components/common/Spinner";
 import { VideoCard } from "../components/video/VideoCard";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useSearch, type SearchState } from "../hooks/useSearch";
 import styles from "./SearchPage.module.css";
 
@@ -10,6 +11,7 @@ export function SearchPage() {
   const [searchParams] = useSearchParams();
   const query = (searchParams.get("q") ?? "").trim();
   const { state, retry } = useSearch(query);
+  useDocumentTitle(query ? `${query} - Search` : "Search");
 
   return (
     <section className={styles.page}>

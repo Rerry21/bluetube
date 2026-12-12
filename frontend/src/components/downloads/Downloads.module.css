@@ -167,7 +167,7 @@
 
 .groups {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 20px;
 }
 
@@ -198,15 +198,21 @@
 .optionLabel {
   flex: 1;
   min-width: 0;
+  overflow: hidden;
   font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .optionSize {
+  flex-shrink: 0;
   color: var(--bt-text-muted);
   font-size: 13px;
+  white-space: nowrap;
 }
 
 .downloadButton {
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: 6px;

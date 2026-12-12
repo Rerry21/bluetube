@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from "react-router";
+import { USE_MOCKS } from "../../api/config";
 import { Icon } from "../common/Icon";
 import { SearchBar } from "./SearchBar";
 import styles from "./Header.module.css";
@@ -35,7 +36,13 @@ export function Header({ onToggleSidebar }: HeaderProps) {
 
       <SearchBar key={urlQuery} initialValue={urlQuery} />
 
-      <div className={styles.right} />
+      <div className={styles.right}>
+      {USE_MOCKS && (
+        <span className={styles.mockBadge} title="VITE_USE_MOCKS=true: data comes from src/mocks">
+          Mock data
+        </span>
+      )}
+      </div>
     </header>
   );
 }
