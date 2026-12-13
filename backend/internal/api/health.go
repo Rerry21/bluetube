@@ -25,8 +25,7 @@ type healthResponse struct {
 }
 
 func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) error {
-	ctx, cancel := context.WithTimeout(r.Context(), toolCheckTimeout)
-	defer cancel()
+	ctx := r.Context()
 
 	ytDlp := checkTool(ctx, s.cfg.YtDlpPath, "--version")
 	ffmpeg := checkTool(ctx, s.cfg.FFmpegPath, "-version")
@@ -41,7 +40,10 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) error {
 	return nil
 }
 
-func checkTool(ctx context.Context, binary string, args ...string) toolStatus {
+func checkTool(parent context.Context, binary string, args ...string) toolStatus {
+	ctx, cancel := context.WithTimeout(parent, toolCheckTimeout)
+	defer cancel()
+
 	output, err := exec.CommandContext(ctx, binary, args...).Output()
 	if err != nil {
 		return toolStatus{Error: describeExecError(ctx, err)}
