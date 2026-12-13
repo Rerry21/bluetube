@@ -1,5 +1,5 @@
 import type { PlaybackOption } from "../types/api";
-import { USE_MOCKS } from "./config";
+import { isMocked } from "./config";
 
 export type SeekMode = "native" | "restart";
 
@@ -15,7 +15,7 @@ export function getStreamSource(
   option: PlaybackOption,
   startSeconds: number,
 ): StreamSource {
-  if (USE_MOCKS) {
+  if (isMocked("stream")) {
     return { url: MOCK_STREAM_URL, seekMode: "native" };
   }
 

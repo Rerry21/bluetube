@@ -25,6 +25,7 @@ const (
 	CodeNotFound              ErrorCode = "NOT_FOUND"
 	CodeForbidden             ErrorCode = "FORBIDDEN"
 	CodeInternal              ErrorCode = "INTERNAL"
+	CodeInvalidRequest        ErrorCode = "INVALID_REQUEST"
 )
 
 type APIError struct {

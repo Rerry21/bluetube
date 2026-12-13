@@ -68,3 +68,9 @@ func (c *Cache[K, V]) evictLocked() {
 		delete(c.items, oldestKey)
 	}
 }
+
+func (c *Cache[K, V]) Delete(key K) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	delete(c.items, key)
+}

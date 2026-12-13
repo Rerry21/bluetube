@@ -9,6 +9,7 @@ import (
 
 	"bluetube/internal/cache"
 	"bluetube/internal/config"
+	"bluetube/internal/media"
 	"bluetube/internal/ytdlp"
 )
 
@@ -20,20 +21,24 @@ const (
 type handlerFunc func(w http.ResponseWriter, r *http.Request) error
 
 type Server struct {
-	cfg    config.Config
-	logger *slog.Logger
-	mux    *http.ServeMux
-	ytdlp  *ytdlp.Client
-	videos *cache.Cache[string, *ytdlp.VideoInfo]
+	cfg        config.Config
+	logger     *slog.Logger
+	mux        *http.ServeMux
+	ytdlp      *ytdlp.Client
+	videos     *cache.Cache[string, *ytdlp.VideoInfo]
+	ffmpeg     *media.FFmpeg
+	httpClient *http.Client
 }
 
 func NewServer(cfg config.Config, logger *slog.Logger) *Server {
 	s := &Server{
-		cfg:    cfg,
-		logger: logger,
-		mux:    http.NewServeMux(),
-		ytdlp:  ytdlp.New(cfg.YtDlpPath, logger),
-		videos:  cache.New[string, *ytdlp.VideoInfo](videoCacheTTL, videoCacheLimit),
+		cfg:        cfg,
+		logger:     logger,
+		mux:        http.NewServeMux(),
+		ytdlp:      ytdlp.New(cfg.YtDlpPath, logger),
+		videos:     cache.New[string, *ytdlp.VideoInfo](videoCacheTTL, videoCacheLimit),
+		ffmpeg:     media.NewFFmpeg(cfg.FFmpegPath, logger),
+		httpClient: newUpstreamClient(),
 	}
 	s.routes()
 	return s
@@ -43,6 +48,8 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("GET /api/health", s.handle(s.handleHealth))
 	s.mux.HandleFunc("GET /api/search", s.handle(s.handleSearch))
 	s.mux.HandleFunc("GET /api/video/{id}", s.handle(s.handleVideo))
+	s.mux.HandleFunc("GET /api/videos/{id}/stream", s.handle(s.handleStream))
+	s.mux.HandleFunc("GET /api/videos/{id}/subtitles/{track}", s.handle(s.handleSubtitles))
 	s.mux.HandleFunc("/api/", s.handle(func(w http.ResponseWriter, r *http.Request) error {
 		return errNotFound()
 	}))
@@ -64,4 +71,10 @@ func (s *Server) handle(h handlerFunc) http.HandlerFunc {
 		}
 		writeError(w, r, err)
 	}
+}
+
+func newUpstreamClient() *http.Client {
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	transport.ResponseHeaderTimeout = 20 * time.Second
+	return &http.Client{Transport: transport}
 }
