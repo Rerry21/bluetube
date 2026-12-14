@@ -27,9 +27,14 @@ func run(logger *slog.Logger) error {
 		return err
 	}
 
+	apiServer, err := api.NewServer(cfg, logger)
+	if err != nil {
+		return err
+	}
+
 	server := &http.Server{
 		Addr:              cfg.Addr,
-		Handler:           api.NewServer(cfg, logger).Handler(),
+		Handler:           apiServer.Handler(),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 

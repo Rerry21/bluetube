@@ -75,3 +75,31 @@ type VideoDetails struct {
 	Downloads   []DownloadOption `json:"downloads"`
 	Subtitles   []SubtitleTrack  `json:"subtitles"`
 }
+
+type StartDownloadRequest struct {
+	VideoID  string `json:"videoId"`
+	OptionID string `json:"optionId"`
+}
+
+type DownloadProgress struct {
+	Percent             float64  `json:"percent"`
+	DownloadedBytes     *int64   `json:"downloadedBytes,omitempty"`
+	TotalBytes          *int64   `json:"totalBytes,omitempty"`
+	SpeedBytesPerSecond *float64 `json:"speedBytesPerSecond,omitempty"`
+	EtaSeconds          *int64   `json:"etaSeconds,omitempty"`
+}
+
+type DownloadJob struct {
+	ID            string            `json:"id"`
+	VideoID       string            `json:"videoId"`
+	Title         string            `json:"title"`
+	OptionID      string            `json:"optionId"`
+	Kind          string            `json:"kind"`
+	Label         string            `json:"label"`
+	CreatedAt     string            `json:"createdAt"`
+	Status        string            `json:"status"`
+	Progress      *DownloadProgress `json:"progress,omitempty"`
+	FileName      string            `json:"fileName,omitempty"`
+	FileSizeBytes *int64            `json:"fileSizeBytes,omitempty"`
+	Error         *errorInfo        `json:"error,omitempty"`
+}

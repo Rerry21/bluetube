@@ -9,6 +9,8 @@ import (
 	"os/exec"
 	"regexp"
 	"time"
+
+	"bluetube/internal/proc"
 )
 
 const (
@@ -49,6 +51,7 @@ func (c *Client) run(parent context.Context, args ...string) ([]byte, error) {
 
 	fullArgs := append([]string{"--ignore-config", "--no-progress"}, args...)
 	cmd := exec.CommandContext(ctx, c.binary, fullArgs...)
+	proc.Configure(cmd)
 	cmd.WaitDelay = killWaitDelay
 
 	var stdout, stderr bytes.Buffer

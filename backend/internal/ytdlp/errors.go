@@ -83,3 +83,11 @@ func firstErrorLine(stderr string) string {
 	}
 	return "yt-dlp exited with an error"
 }
+
+func ClassifyOutput(output string) ErrorKind {
+	return classifyStderr(output)
+}
+
+func FirstErrorLine(output string) string {
+	return firstErrorLine(output)
+}
