@@ -12,6 +12,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"bluetube/internal/proc"
 )
 
 const (
@@ -119,6 +121,7 @@ func (f *FFmpeg) Remux(ctx context.Context, req RemuxRequest) (*Stream, error) {
 	args = append(args, "pipe:1")
 
 	cmd := exec.CommandContext(ctx, f.binary, args...)
+	proc.Configure(cmd)
 	cmd.WaitDelay = killWaitDelay
 	stderr := &tailBuffer{limit: stderrTailBytes}
 	cmd.Stderr = stderr

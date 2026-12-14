@@ -7,5 +7,5 @@ export function getVideo(videoId: string, signal?: AbortSignal): Promise<VideoDe
     if (isMocked("video")) {
         return mockGetVideo(videoId, signal);
     }
-    return apiGet<VideoDetails>(`/api/video/${encodeURIComponent(videoId)}`, { signal });
+    return apiGet<VideoDetails>(`/api/videos/${encodeURIComponent(videoId)}`, { signal });
 }

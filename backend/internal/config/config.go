@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"path/filepath"
 )
 
 type Config struct {
@@ -11,6 +12,7 @@ type Config struct {
 	YtDlpPath      string
 	FFmpegPath     string
 	DenoPath       string
+	DataDir        string
 	AllowedOrigins []string
 }
 
@@ -21,6 +23,12 @@ func Load() (Config, error) {
 		FFmpegPath: envOr("BLUETUBE_FFMPEG", "ffmpeg"),
 		DenoPath:   envOr("BLUETUBE_DENO", "deno"),
 	}
+
+	dataDir, err := filepath.Abs(envOr("BLUETUBE_DATA_DIR", "data"))
+	if err != nil {
+		return Config{}, fmt.Errorf("resolve data directory: %w", err)
+	}
+	cfg.DataDir = dataDir
 
 	host, port, err := net.SplitHostPort(cfg.Addr)
 	if err != nil {
@@ -53,4 +61,12 @@ func isLoopback(host string) bool {
 	}
 	ip := net.ParseIP(host)
 	return ip != nil && ip.IsLoopback()
+}
+
+func (c Config) DownloadsDir() string {
+	return filepath.Join(c.DataDir, "downloads")
+}
+
+func (c Config) TempDir() string {
+	return filepath.Join(c.DataDir, "tmp")
 }
